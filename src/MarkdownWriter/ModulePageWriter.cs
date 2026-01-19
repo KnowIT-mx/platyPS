@@ -86,6 +86,7 @@ namespace Microsoft.PowerShell.PlatyPS.MarkdownWriter
 
         private void WriteMetadata(ModuleFileInfo moduleFileInfo)
         {
+            moduleFileInfo.Metadata.Remove("ms.date"); // This field is only for use in Microsoft own documentation
             sb.AppendLine("---");
             sb.Append(YamlUtils.SerializeMetadata(moduleFileInfo.Metadata));
             sb.AppendLine("---");

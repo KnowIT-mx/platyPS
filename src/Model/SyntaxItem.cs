@@ -253,9 +253,12 @@ namespace Microsoft.PowerShell.PlatyPS.Model
 
             try
             {
-                sb.AppendFormat(fmt, ParameterSetName);
-                sb.AppendLine();
-                sb.AppendLine();
+                if (!string.IsNullOrEmpty(fmt))
+                {   
+                    sb.AppendFormat(fmt, ParameterSetName);
+                    sb.AppendLine();
+                    sb.AppendLine();    
+                }
                 sb.AppendLine(Constants.CodeBlock);
                 sb.AppendLine(ToStringWithWrap());
                 sb.AppendLine(Constants.CodeBlock);

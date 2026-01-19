@@ -782,13 +782,14 @@ namespace Microsoft.PowerShell.PlatyPS
 
         protected static string GetSynopsis(dynamic? helpItem, bool addDefaultStrings)
         {
-            if (addDefaultStrings)
+            if (string.IsNullOrWhiteSpace(helpItem?.Synopsis?.ToString()) 
+                || helpItem!.Synopsis.Trim().StartsWith(helpItem.Name))
             {
                 return Constants.FillInSynopsis;
             }
             else
             {
-                return helpItem is not null ? helpItem.Synopsis.ToString() : throw new ArgumentNullException(nameof(helpItem));
+                return helpItem!.Synopsis.ToString();
             }
         }
 

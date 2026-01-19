@@ -3,13 +3,13 @@
     "tasks": [
         {
             "label": "build",
-            "command": "dotnet",
-            "type": "process",
-            "args": [
-                "build",
-                "${workspaceFolder}/test/Markdown.MAML.Test/Markdown.MAML.Test.csproj"
-            ],
-            "problemMatcher": "$msCompile"
+            "type": "shell",
+            "command": "./build.ps1 -OutputDir ${workspaceFolder}/debug",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
         }
     ]
+
 }

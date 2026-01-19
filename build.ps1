@@ -26,6 +26,7 @@ param(
 )
 
 $ModuleName = "Microsoft.PowerShell.PlatyPS"
+$ForkedModuleName = "KnowIT.PlatyPS"
 
 if ($PSCmdlet.ParameterSetName -eq 'Build') {
     try {
@@ -63,10 +64,10 @@ if ($PSCmdlet.ParameterSetName -eq 'Build') {
             throw "Build did not succeed."
         }
 
-        $moduleRoot = New-Item -Item Directory -Path "$OutputDir/${ModuleName}" -Force
+        $moduleRoot = New-Item -Item Directory -Path "$OutputDir/${ForkedModuleName}" -Force
         $depsFolder = New-Item -Item Directory -Path "$moduleRoot/Dependencies" -Force
 
-        $moduleFiles = "$PSScriptRoot/src/${ModuleName}.psd1", "${PSScriptRoot}/src/${ModuleName}.psm1", "$PSScriptRoot/src/${ModuleName}.Format.ps1xml",$expectedDllPath
+        $moduleFiles = "$PSScriptRoot/src/${ForkedModuleName}.psd1", "${PSScriptRoot}/src/${ModuleName}.psm1", "$PSScriptRoot/src/${ModuleName}.Format.ps1xml",$expectedDllPath
         if ($configuration -eq "debug") {
             $moduleFiles += $expectedPdbPath
         }
@@ -74,7 +75,7 @@ if ($PSCmdlet.ParameterSetName -eq 'Build') {
         $neededAssemblies = "System.Buffers.dll", "System.Memory.dll",
             "System.Numerics.Vectors.dll", "System.Runtime.CompilerServices.Unsafe.dll",
             "Markdig.Signed.dll","YamlDotNet.dll"
-        
+
         $neededAssemblyLocations = $neededAssemblies | ForEach-Object { "${expectedBuildPath}/${_}" }
 
         Copy-Item -Path $neededAssemblyLocations -Destination $depsFolder -Verbose

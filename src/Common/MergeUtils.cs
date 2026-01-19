@@ -51,10 +51,11 @@ namespace Microsoft.PowerShell.PlatyPS
             // Alias - there are no aliases to be found in the cmdlet, but we shouldn't add the boiler plate.
             // If the boiler plate is found, we'll clear that.
             helpCopy.AliasHeaderFound = true;
-            if (helpCopy.Aliases.IndexOf(Constants.AliasMessage2, StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                helpCopy.Aliases = string.Empty;
-            }
+            // This logic makes final object not-idempotent
+            // if (helpCopy.Aliases.IndexOf(Constants.AliasMessage2, StringComparison.OrdinalIgnoreCase) >= 0)
+            // {
+            //     helpCopy.Aliases = string.Empty;
+            // }
 
             // Parameters
             if (MergeUtils.TryGetMergedParameters(helpCopy.Parameters, fromCmdlet.Parameters, out var mergedParametersList, out var paramDiagnostics))
@@ -248,17 +249,17 @@ namespace Microsoft.PowerShell.PlatyPS
 
                     var templateDescription = string.Format(Constants.FillInParameterDescriptionTemplate, helpParam.Name);
 
-                    if (string.Equals(helpParam.Description, checkTemplate, StringComparison.OrdinalIgnoreCase))
+                    if (string.IsNullOrWhiteSpace(helpParam.Description) || string.Equals(helpParam.Description, checkTemplate, StringComparison.OrdinalIgnoreCase))
                     {
                         diagnosticMessages.Add(new DiagnosticMessage(DiagnosticMessageSource.Merge, $"Parameter {pName} has no description in the help.", DiagnosticSeverity.Warning, "TryGetMergedParameters", -1));
                         description = cmdParam.Description;
                     }
-                    else if (!string.Equals(cmdParam.Description, templateDescription, StringComparison.OrdinalIgnoreCase)
-                     && !string.Equals(helpParam.Description, cmdParam.Description, StringComparison.OrdinalIgnoreCase))
-                    {
-                        diagnosticMessages.Add(new DiagnosticMessage(DiagnosticMessageSource.Merge, $"Parameter {pName} has the different description in the help and the command. Concatinating.", DiagnosticSeverity.Information, "TryGetMergedParameters", -1));
-                        description = string.Join(Environment.NewLine, helpParam.Description, cmdParam.Description);
-                    }
+                    // else if (!string.Equals(cmdParam.Description, templateDescription, StringComparison.OrdinalIgnoreCase)
+                    //  && !string.Equals(helpParam.Description, cmdParam.Description, StringComparison.OrdinalIgnoreCase))
+                    // {
+                    //     diagnosticMessages.Add(new DiagnosticMessage(DiagnosticMessageSource.Merge, $"Parameter {pName} has the different description in the help and the command. Concatinating.", DiagnosticSeverity.Information, "TryGetMergedParameters", -1));
+                    //     description = string.Join(Environment.NewLine, helpParam.Description, cmdParam.Description);
+                    // }
 
                     var newParameter = new Parameter(cmdParam)
                     {

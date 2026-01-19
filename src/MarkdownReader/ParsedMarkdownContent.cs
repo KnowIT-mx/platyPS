@@ -191,7 +191,7 @@ namespace Microsoft.PowerShell.PlatyPS
 
                 for(int i = startLine; i < endLine; i++)
                 {
-                    sb.AppendLine(MarkdownLines[i].TrimEnd());
+                    sb.AppendLine(MarkdownLines[i]); // Should not Trim because it breaks markdown lines formatting
                 }
                 return sb.ToString().Replace("\r", "").Trim();
             }

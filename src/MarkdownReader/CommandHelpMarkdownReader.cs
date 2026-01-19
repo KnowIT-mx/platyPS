@@ -214,6 +214,12 @@ namespace Microsoft.PowerShell.PlatyPS
                 throw new InvalidDataException("commandName not found. markdown structure not according to schema.");
             }
 
+            // Title also must be present in metadata
+            if (! metadata.Contains("title"))
+            {
+                metadata["title"] = commandName;
+            }
+
 			string moduleName = metadata["Module Name"] as string ?? string.Empty;
 
             commandHelp = new CommandHelp(commandName, moduleName, cultureInfo: null);
@@ -598,7 +604,7 @@ namespace Microsoft.PowerShell.PlatyPS
                 if (markdownContent.Peek() is FencedCodeBlock fcb)
                 {
                     var rawSyntax = fcb.Lines.ToString();
-                    var si = CreateSyntaxFromText(rawSyntax, "Default", true);
+                    var si = CreateSyntaxFromText(rawSyntax, "__AllParameterSets", true);
                     syntax.Add(si);
                 }
 
@@ -790,7 +796,8 @@ namespace Microsoft.PowerShell.PlatyPS
                 return string.Empty;
             }
 
-            markdownContent.Take();
+            markdownContent.Seek(start);
+            // markdownContent.Take();
             diagnostics.Add(new DiagnosticMessage(DiagnosticMessageSource.Alias, "ALIASES header found", DiagnosticSeverity.Information, $"alias header is AST {start}", markdownContent.GetTextLine(start)));
             var end = markdownContent.FindHeader(2, string.Empty);
             // If there is no content between the ALIASES header and the next header, report that as no aliases found.
@@ -853,7 +860,8 @@ namespace Microsoft.PowerShell.PlatyPS
                 return lines;
             }
 
-            return string.Empty;
+            // Or maybe yep
+            return lines;
         }
 
         private static bool ContainsAliasBoilerPlate(string aliasString)
@@ -1118,7 +1126,7 @@ namespace Microsoft.PowerShell.PlatyPS
                 var endLine = md.Ast[endIndex].Line - 1;
                 for(int i = startLine; i < endLine; i++)
                 {
-                    sb.AppendLine(md.MarkdownLines[i].TrimEnd());
+                    sb.AppendLine(md.MarkdownLines[i]); // Should not Trim because it breaks markdown lines formatting
                 }
                 return sb.ToString().Replace("\r","").Trim();
             }
@@ -1533,7 +1541,7 @@ namespace Microsoft.PowerShell.PlatyPS
 
                 for (int i = startLine; i <= endLine; i++)
                 {
-                    sb.AppendLine(md.MarkdownLines[i].TrimEnd());
+                    sb.AppendLine(md.MarkdownLines[i]); // Should not Trim because it breaks markdown lines formatting
                 }
 
                 return sb.ToString().Replace("\r", "");

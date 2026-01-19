@@ -39,6 +39,7 @@ namespace Microsoft.PowerShell.PlatyPS.MarkdownWriter
         // Write the Metadata information.
         internal override void WriteMetadataHeader(CommandHelp help, Hashtable? metadata = null)
         {
+            help.Metadata?.Remove("ms.date"); // This field is only for use in Microsoft own documentation
             sb.AppendLine(Constants.MarkdownMetadataHeader);
             var mergedMetadata = MetadataUtils.MergeCommandHelpMetadataWithNewMetadata (metadata, help);
             sb.Append(YamlUtils.SerializeMetadata(mergedMetadata));
@@ -65,20 +66,24 @@ namespace Microsoft.PowerShell.PlatyPS.MarkdownWriter
             sb.AppendLine(Constants.mdSyntaxHeader);
             sb.AppendLine();
 
-            if (help.Syntax?.Count > 0)
+            if (help.Syntax.Count == 0) { return; }
+
+            if (help.Syntax.Count == 1 && string.Equals(help.Syntax[0].ParameterSetName, "__AllParameterSets"))
             {
-                foreach (SyntaxItem item in help.Syntax)
+                sb.AppendLine(help.Syntax[0].ToSyntaxString(string.Empty));
+                return;
+            }
+            
+            foreach (SyntaxItem item in help.Syntax)
+            {
+                if (item.IsDefaultParameterSet)
                 {
-                    if (item.IsDefaultParameterSet)
-                    {
-                        sb.AppendLine(item.ToSyntaxString(Constants.mdDefaultParameterSetHeaderTemplate));
-                    }
-                    else
-                    {
-                        sb.AppendLine(item.ToSyntaxString(Constants.mdParameterSetHeaderTemplate));
-                    }
+                    sb.AppendLine(item.ToSyntaxString(Constants.mdDefaultParameterSetHeaderTemplate));
                 }
-                // sb.AppendLine();
+                else
+                {
+                    sb.AppendLine(item.ToSyntaxString(Constants.mdParameterSetHeaderTemplate));
+                }
             }
         }
 
@@ -93,28 +98,27 @@ namespace Microsoft.PowerShell.PlatyPS.MarkdownWriter
         internal override void WriteAliases(CommandHelp help)
         {
             // No matter what, we need to write the alias header.
-            sb.AppendLine(Constants.mdAliasHeader);
-            sb.AppendLine();
-            if (help is null)
-            {
-                return;
-            }
+            // NOT! We don't.
+            if (help is null) { return; }
 
             // If there are no aliases, and the header was found, then we don't need to write anything.
             // otherwise, we need to write the default message.
-            if (help.Aliases == string.Empty)
+            if (string.IsNullOrWhiteSpace(help.Aliases))
             {
-                if (! help.AliasHeaderFound)
-                {
-                    sb.AppendLine(Constants.AliasMessage);
-                    sb.AppendLine();
-                }
+                if (help.AliasHeaderFound) { return; }
 
-                return;
+                sb.AppendLine(Constants.mdAliasHeader);
+                sb.AppendLine();
+                sb.AppendLine(Constants.AliasMessage);
+                sb.AppendLine();
             }
-
-            sb.AppendLine(help.Aliases);
-            sb.AppendLine();
+            else
+            {   
+                sb.AppendLine(Constants.mdAliasHeader);
+                sb.AppendLine();
+                sb.AppendLine(help.Aliases);
+                // sb.AppendLine();
+            }
         }
 
         internal override void WriteExamples(CommandHelp help)
@@ -217,20 +221,20 @@ namespace Microsoft.PowerShell.PlatyPS.MarkdownWriter
         internal override void WriteRelatedLinks(CommandHelp help)
         {
             sb.AppendLine(Constants.mdRelatedLinksHeader);
-            sb.AppendLine();
 
             if (help.RelatedLinks?.Count > 0)
             {
+                sb.AppendLine();
                 foreach (var link in help.RelatedLinks)
                 {
                     sb.AppendLine(link.ToRelatedLinksString(Constants.mdRelatedLinksFmt));
                 }
             }
-            else
-            {
-                sb.AppendLine(Constants.FillInRelatedLinks);
-                sb.AppendLine();
-            }
+            // else
+            // {
+            //     sb.AppendLine(Constants.FillInRelatedLinks);
+            //     sb.AppendLine();
+            // }
         }
 
     }

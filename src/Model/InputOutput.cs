@@ -20,6 +20,11 @@ namespace Microsoft.PowerShell.PlatyPS.Model
         public InputOutput(string typename, string description)
         {
             Typename = typename;
+            // Inputs and outputs arrays are expanded in pipeline 
+            if (Typename.EndsWith("[]"))
+            {
+                Typename = Typename.Remove(Typename.Length - 2);
+            }
             Description = description;
         }
 
